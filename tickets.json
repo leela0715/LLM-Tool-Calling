@@ -1,0 +1,73 @@
+
+[
+  {
+    "id": 1,
+    "subject": "Order not delivered",
+    "body": "My order has not arrived yet. Please check its status.",
+    "customer_email": "john@example.com",
+    "order_id": "A123"
+  },
+  {
+    "id": 2,
+    "subject": "Refund request",
+    "body": "I want a refund for my recent purchase.",
+    "customer_email": "sara@example.com",
+    "order_id": "B456"
+  },
+  {
+    "id": 3,
+    "subject": "Payment charged twice",
+    "body": "I was charged twice for the same order.",
+    "customer_email": "mike@example.com",
+    "order_id": "C789"
+  },
+  {
+    "id": 4,
+    "subject": "App keeps crashing",
+    "body": "The application crashes whenever I try to log in.",
+    "customer_email": "anna@example.com",
+    "order_id": ""
+  },
+  {
+    "id": 5,
+    "subject": "Where is my package?",
+    "body": "My shipment is delayed. Can you check the delivery status?",
+    "customer_email": "tom@example.com",
+    "order_id": "D234"
+  },
+  {
+    "id": 6,
+    "subject": "Incorrect bill",
+    "body": "My invoice contains an incorrect amount.",
+    "customer_email": "lisa@example.com",
+    "order_id": "E567"
+  },
+  {
+    "id": 7,
+    "subject": "Website error",
+    "body": "I get an error when opening the checkout page.",
+    "customer_email": "alex@example.com",
+    "order_id": ""
+  },
+  {
+    "id": 8,
+    "subject": "Request for refund",
+    "body": "The product arrived damaged. I would like my money back.",
+    "customer_email": "emma@example.com",
+    "order_id": "F890"
+  },
+  {
+    "id": 9,
+    "subject": "Order cancellation",
+    "body": "I want to cancel my order before it gets shipped.",
+    "customer_email": "ryan@example.com",
+    "order_id": "G123"
+  },
+  {
+    "id": 10,
+    "subject": "General enquiry",
+    "body": "I would like to know more about your product warranty.",
+    "customer_email": "olivia@example.com",
+    "order_id": ""
+  }
+]
