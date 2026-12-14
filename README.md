@@ -1,93 +1,131 @@
-# LLM Tool Calling – Order Status Assistant
+# TicketPilot – AI Support Ticket Triage Agent
 
-A Python-based AI assistant that uses Google's Gemini API to identify and execute Python functions through LLM tool calling.
+TicketPilot is a Gemini-powered AI support triage agent that automatically analyzes customer support tickets, classifies issues, checks order and refund information, and drafts helpful customer replies using multiple tools.
 
-## Overview
+## 🚀 Features
 
-This project demonstrates how Large Language Models can interact with Python functions to retrieve information and generate natural-language responses.
+- **Automatic Ticket Classification:** Categorizes tickets into Billing, Shipping, Bug, or Other.
+- **Order Status Lookup:** Retrieves order and delivery information using an AI-callable Python function.
+- **Refund Eligibility Check:** Checks whether an order qualifies for a refund.
+- **Multi-Tool Calling:** Allows the AI agent to call multiple tools to handle a single customer request.
+- **Automated Reply Drafting:** Generates customer-friendly responses based on tool results.
+- **Safety Cap:** Limits tool-calling rounds to prevent infinite loops.
+- **Multiple Test Tickets:** Processes 10 sample customer support tickets from a JSON file.
 
-Users can ask about an order, and Gemini determines when to call the `lookup_order_status()` function to retrieve the corresponding order details.
-
-## Features
-
-- Google Gemini API integration
-- LLM-powered function and tool calling
-- Python-based order lookup system
-- Valid and invalid order ID handling
-- Natural-language AI responses
-- Secure API key management using environment variables
-
-## Technologies Used
+## 🛠️ Technologies Used
 
 - Python
 - Google Gemini API
 - Google GenAI SDK
 - python-dotenv
+- JSON
 
-## How It Works
+## 🧠 Available AI Tools
 
-1. User enters an order-related query.
-2. Gemini analyzes the request.
-3. Gemini selects the appropriate Python function.
-4. `lookup_order_status()` retrieves the order details.
-5. The function result is sent back to Gemini.
-6. Gemini generates a response for the user.
-
-## Sample Test Cases
-
-| Order ID | Result |
+| Tool | Purpose |
 |---|---|
-| A123 | Shipped |
-| A124 | Processing |
-| A125 | Delivered |
-| XYZ999 | Order not found |
+| `classify_ticket_category()` | Classifies tickets into billing, shipping, bug, or other |
+| `lookup_order_status()` | Checks order and delivery status |
+| `check_refund_eligibility()` | Checks refund eligibility |
 
-## Installation and Setup
+## 📂 Project Structure
 
-**1. Clone the repository**
+```text
+LLM-Tool-Calling/
+│
+├── main.py          # Main AI agent and tool-calling logic
+├── tickets.json     # Sample customer support tickets
+├── .env             # Gemini API key (not uploaded)
+├── .gitignore       # Excludes sensitive and unnecessary files
+└── README.md        # Project documentation
+```
+
+## ⚙️ Setup and Installation
+
+### 1. Clone the repository
 
 ```bash
 git clone https://github.com/leela0715/LLM-Tool-Calling.git
 cd LLM-Tool-Calling
 ```
 
-**2. Create and activate a virtual environment**
+### 2. Create a virtual environment
 
 ```bash
 python3 -m venv venv
+```
+
+Activate it:
+
+**Mac/Linux**
+```bash
 source venv/bin/activate
 ```
 
-**3. Install dependencies**
-
+**Windows**
 ```bash
-pip install -r requirements.txt
+venv\Scripts\activate
 ```
 
-**4. Configure your API key**
+### 3. Install dependencies
 
-Create a `.env` file and add:
+```bash
+pip install google-genai python-dotenv
+```
+
+### 4. Configure the API key
+
+Create a `.env` file in the project folder:
 
 ```env
 GEMINI_API_KEY=your_api_key_here
 ```
 
-Get your API key from [Google AI Studio](https://aistudio.google.com/).
+Replace the placeholder with your Gemini API key.
 
-**5. Run the application**
+**Important:** Never upload your `.env` file or expose your API key on GitHub.
+
+## ▶️ Run the Project
+
+Run the agent to process all sample tickets:
 
 ```bash
 python main.py
 ```
 
-## Key Learnings
+## 🧪 Safety Cap Test
 
-- LLM function and tool calling
-- Gemini API integration
-- Python function execution
-- Tool response handling
-- Environment variable management
+To verify that the agent prevents infinite tool-calling loops:
 
-## Author
+```bash
+python main.py --test-safety-cap
+```
 
-Developed as part of my hands-on learning in Generative AI and LLM application development.
+The test simulates repeated tool calls and verifies that the agent stops after the configured maximum of five rounds.
+
+## 📌 Example Workflow
+
+1. A customer submits a support ticket.
+2. The AI agent analyzes the ticket.
+3. It classifies the issue using the classification tool.
+4. It selects additional tools when necessary, such as order lookup or refund eligibility.
+5. It uses the tool results to draft a customer-friendly response.
+6. The safety cap prevents excessive tool-calling rounds.
+
+## 🎯 Learning Outcomes
+
+- Understanding Gemini function calling.
+- Building AI agents that use multiple Python tools.
+- Implementing multi-turn tool-calling workflows.
+- Handling tool responses and API errors.
+- Adding safety limits to AI agent execution.
+
+## 👩‍💻 Author
+
+**Leela Laalini Vangapaty**
+
+GitHub: https://github.com/leela0715
+
+---
+
+Built as part of the **SkillMe AI Engineer Internship – Week 2 Project**.
