@@ -1,166 +1,72 @@
-# 🤖 LLM Tool Calling – Order Status Assistant
+# LLM Tool Calling – Order Status Assistant
 
-<p align="center">
-  <b>An AI-powered Order Status Assistant using Python and Google Gemini API</b>
-</p>
+A Python-based AI assistant that uses Google's Gemini API to identify and execute Python functions through LLM tool calling.
 
-## 📌 Overview
+## Overview
 
-The **LLM Tool Calling – Order Status Assistant** is a Python-based AI application that demonstrates how Large Language Models (LLMs) can interact with external tools to perform real tasks.
+This project demonstrates how Large Language Models can interact with Python functions to retrieve information and generate natural-language responses.
 
-Built using Google's Gemini API, the assistant understands user queries, identifies when a Python function needs to be executed, retrieves order information, and generates human-friendly responses.
+Users can ask about an order, and Gemini determines when to call the `lookup_order_status()` function to retrieve the corresponding order details.
 
-Instead of simply generating text, the AI can call Python functions and use their results to answer questions accurately.
+## Features
 
-## ✨ Features
+- Google Gemini API integration
+- LLM-powered function and tool calling
+- Python-based order lookup system
+- Valid and invalid order ID handling
+- Natural-language AI responses
+- Secure API key management using environment variables
 
-- 🤖 Google Gemini API integration
-- 🔧 LLM-powered function and tool calling
-- 📦 Python-based order lookup system
-- 🔍 Supports valid and invalid order IDs
-- 💬 Natural-language AI-generated responses
-- 🔄 API retry handling for temporary errors
-- 🔐 Secure API key management using environment variables
+## Technologies Used
 
-## 🛠️ Technologies Used
+- Python
+- Google Gemini API
+- Google GenAI SDK
+- python-dotenv
 
-| Technology | Purpose |
+## How It Works
+
+1. User enters an order-related query.
+2. Gemini analyzes the request.
+3. Gemini selects the appropriate Python function.
+4. `lookup_order_status()` retrieves the order details.
+5. The function result is sent back to Gemini.
+6. Gemini generates a response for the user.
+
+## Sample Test Cases
+
+| Order ID | Result |
 |---|---|
-| Python | Application development |
-| Google Gemini API | AI-powered responses and tool selection |
-| Google GenAI SDK | Gemini API integration |
-| python-dotenv | Environment variable management |
-
-## 🏗️ System Architecture
-
-The application follows a tool-calling workflow:
-
-```text
-              User
-                |
-                v
-       Python Application
-                |
-                v
-           Gemini API
-                |
-          Tool Selection
-                |
-                v
-      lookup_order_status()
-                |
-                v
-         Order Database
-                |
-           Tool Result
-                |
-                v
-           Gemini API
-                |
-                v
-      Natural Language Response
-```
-
-## ⚙️ How It Works
-
-1. The user enters an order-related question.
-2. The question is sent to the Gemini API.
-3. Gemini identifies the appropriate Python tool.
-4. The Python function `lookup_order_status()` executes.
-5. The function searches the order database.
-6. The tool result is sent back to Gemini.
-7. Gemini generates a natural-language response for the user.
-
-## 💬 Sample Interactions
-
-### Example 1: Valid Order
-
-**User Input:**
-```text
-What's the status of order A123?
-```
-
-**AI Response:**
-```text
-Order A123 has been shipped and is scheduled
-to be delivered on December 10.
-```
-
-### Example 2: Invalid Order
-
-**User Input:**
-```text
-What's the status of order XYZ999?
-```
-
-**AI Response:**
-```text
-I'm sorry, but I couldn't find an order with
-the ID "XYZ999". Could you please double-check
-the order number and try again?
-```
-
-## 🧪 Test Cases
-
-| Order ID | Expected Result |
-|---|---|
-| A123 | Shipped – December 10 |
-| A124 | Processing – December 12 |
-| A125 | Delivered – December 7 |
-| A126 | Out for delivery – December 8 |
-| A127 | Cancelled |
-| A128 | Shipped – December 11 |
+| A123 | Shipped |
+| A124 | Processing |
+| A125 | Delivered |
 | XYZ999 | Order not found |
 
-## 📂 Project Structure
+## Installation and Setup
 
-```text
-LLM-Tool-Calling/
-│
-├── main.py
-├── .env
-├── .gitignore
-├── requirements.txt
-└── README.md
-```
-
-## 🚀 Installation and Setup
-
-### 1. Clone the Repository
+**1. Clone the repository**
 
 ```bash
-git clone YOUR_REPOSITORY_URL
-```
-
-### 2. Navigate to the Project Folder
-
-```bash
+git clone https://github.com/leela0715/LLM-Tool-Calling.git
 cd LLM-Tool-Calling
 ```
 
-### 3. Create a Virtual Environment
+**2. Create and activate a virtual environment**
 
 ```bash
-python -m venv venv
+python3 -m venv venv
+source venv/bin/activate
 ```
 
-### 4. Activate the Virtual Environment
-
-**Windows PowerShell:**
-
-```powershell
-.\venv\Scripts\Activate.ps1
-```
-
-### 5. Install Dependencies
+**3. Install dependencies**
 
 ```bash
 pip install -r requirements.txt
 ```
 
-### 6. Configure the Gemini API Key
+**4. Configure your API key**
 
-Create a `.env` file in the project directory and add:
+Create a `.env` file and add:
 
 ```env
 GEMINI_API_KEY=your_api_key_here
@@ -168,52 +74,20 @@ GEMINI_API_KEY=your_api_key_here
 
 Get your API key from [Google AI Studio](https://aistudio.google.com/).
 
-### 7. Run the Application
+**5. Run the application**
 
 ```bash
 python main.py
 ```
 
-## 🧠 Key Concepts Demonstrated
+## Key Learnings
 
-- Large Language Models (LLMs)
-- Function Calling and Tool Selection
-- Python Function Execution
-- Tool Response Handling
-- API Integration
-- Environment Variable Management
-- Error Handling and Retry Mechanisms
+- LLM function and tool calling
+- Gemini API integration
+- Python function execution
+- Tool response handling
+- Environment variable management
 
-## 📚 Key Learnings
+## Author
 
-Through this project, I gained practical experience in:
-
-- Integrating an LLM with a Python application.
-- Understanding how AI models select and invoke external tools.
-- Executing Python functions based on AI-generated function calls.
-- Passing tool execution results back to an LLM.
-- Building an end-to-end AI-powered application.
-
-## 🔮 Future Enhancements
-
-- Integrate a real order management database.
-- Build an interactive Streamlit chat interface.
-- Add order cancellation and modification features.
-- Integrate real-time delivery tracking APIs.
-- Support multiple tools such as product information and customer support.
-
-## 🔐 Security
-
-- API keys are stored using environment variables.
-- The `.env` file is excluded from Git using `.gitignore`.
-- Sensitive credentials should never be committed to the repository.
-
-## 👩‍💻 Author
-
-Developed as a hands-on project to explore **LLM Tool Calling, Python Function Integration, and Generative AI Applications**.
-
----
-
-<p align="center">
-  ⭐ If you find this project interesting, consider giving it a star!
-</p>
+Developed as part of my hands-on learning in Generative AI and LLM application development.
