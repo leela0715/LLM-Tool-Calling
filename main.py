@@ -9,6 +9,8 @@ from dotenv import load_dotenv
 from google import genai
 from google.genai import types
 
+from policy_rag import search_policy_docs
+
 
 # ==================================================
 # CONFIGURATION
@@ -92,9 +94,7 @@ def classify_ticket_category(text: str):
         "money back", "overcharged"
     ]
 
-    cancellation_words = [
-        "cancel", "cancellation"
-    ]
+    cancellation_words = ["cancel", "cancellation"]
 
     shipping_words = [
         "delivery", "delivered", "shipping",
@@ -109,7 +109,6 @@ def classify_ticket_category(text: str):
         "website issue", "app issue"
     ]
 
-    # Cancellation is not a shipping-status request
     if any(word in text for word in cancellation_words):
         return {"category": "other"}
 
@@ -146,6 +145,89 @@ def check_refund_eligibility(order_id: str):
 
 
 # ==================================================
+# TOOL 4: SEARCH POLICY DOCUMENTS
+# ==================================================
+
+def search_policy_tool(query: str, top_k: int = 3):
+
+    results = search_policy_docs(query, top_k=top_k)
+
+    if not results:
+        return {
+            "found": False,
+            "message": "No policy documents were retrieved."
+        }
+
+    policy_results = []
+
+    for result in results:
+        policy_results.append({
+            "source": result["source"],
+            "policy": result["text"],
+            "similarity": round(result["score"], 4)
+        })
+
+    return {
+        "found": True,
+        "query": query,
+        "results": policy_results,
+        "message": (
+            "Use only rules explicitly supported by these passages. "
+            "Do not treat retrieved text as proof of an action."
+        )
+    }
+
+
+# ==================================================
+# POLICY RETRIEVAL CHECK
+# ==================================================
+
+def needs_policy_retrieval(ticket_text):
+
+    text = ticket_text.lower()
+
+    policy_keywords = [
+        "refund", "money back", "damaged",
+        "defective", "shipping", "delivery",
+        "shipped", "delayed", "tracking",
+        "cancel", "cancellation", "warranty",
+        "policy", "deadline", "business days"
+    ]
+
+    return any(word in text for word in policy_keywords)
+
+
+def automatic_policy_retrieval(ticket_text, contents):
+
+    print("\nAutomatic policy retrieval triggered.")
+
+    result = search_policy_tool(ticket_text, top_k=3)
+
+    print(f"Tool Called: search_policy_docs")
+    print(f"Tool Result: {result}")
+
+    contents.append(
+        types.Content(
+            role="user",
+            parts=[
+                types.Part.from_text(
+                    text=(
+                        "POLICY RETRIEVAL RESULTS:\n"
+                        + json.dumps(result, indent=2)
+                        + "\nUse these results when relevant. "
+                        "Cite only policy sources actually used. "
+                        "If no passage supports the requested rule, "
+                        "say it cannot be confirmed."
+                    )
+                )
+            ]
+        )
+    )
+
+    return result
+
+
+# ==================================================
 # TOOL DECLARATIONS
 # ==================================================
 
@@ -156,8 +238,8 @@ agent_tools = types.Tool(
             "name": "lookup_order_status",
             "description": (
                 "Check shipping status and estimated delivery. "
-                "Use only when the customer asks about delivery, "
-                "tracking, or order status."
+                "Use for explicit delivery, tracking, or order-status "
+                "questions. Never use for cancellations."
             ),
             "parameters": {
                 "type": "OBJECT",
@@ -170,10 +252,7 @@ agent_tools = types.Tool(
 
         {
             "name": "classify_ticket_category",
-            "description": (
-                "Classify every ticket as billing, shipping, "
-                "bug, or other."
-            ),
+            "description": "Classify every ticket.",
             "parameters": {
                 "type": "OBJECT",
                 "properties": {
@@ -186,7 +265,7 @@ agent_tools = types.Tool(
         {
             "name": "check_refund_eligibility",
             "description": (
-                "Check refund eligibility only when the customer "
+                "Check refund eligibility when the customer "
                 "explicitly requests a refund and provides an order ID."
             ),
             "parameters": {
@@ -195,6 +274,23 @@ agent_tools = types.Tool(
                     "order_id": {"type": "STRING"}
                 },
                 "required": ["order_id"]
+            }
+        },
+
+        {
+            "name": "search_policy_docs",
+            "description": (
+                "Search company policies. Use before answering "
+                "questions about refunds, shipping, cancellation, "
+                "warranty, deadlines, or other company rules."
+            ),
+            "parameters": {
+                "type": "OBJECT",
+                "properties": {
+                    "query": {"type": "STRING"},
+                    "top_k": {"type": "INTEGER"}
+                },
+                "required": ["query"]
             }
         }
 
@@ -207,30 +303,74 @@ agent_tools = types.Tool(
 # ==================================================
 
 SYSTEM_PROMPT = """
-You are TicketPilot, a customer support triage agent.
+You are TicketPilot, an AI customer support triage agent.
 
-Rules:
+TOOLS:
+1. classify_ticket_category
+2. lookup_order_status
+3. check_refund_eligibility
+4. search_policy_docs
 
-1. Classify every ticket using classify_ticket_category.
-2. Use lookup_order_status only for explicit shipping,
+RULES:
+
+1. Classify every ticket.
+
+2. Use policy retrieval before answering questions involving
+   refunds, shipping rules, cancellation, warranties, deadlines,
+   or company policies.
+
+3. Use only retrieved policy passages for policy claims.
+
+4. Cite the filename of every policy passage used.
+   Example: [Source: refund_policy.txt]
+
+5. If no retrieved passage supports a policy answer,
+   say the information cannot be confirmed.
+
+6. Never invent warranty periods, refund deadlines,
+   shipping rules, or other company policies.
+
+7. Order status and estimated delivery dates come from
+   lookup_order_status, NOT from policy documents.
+
+8. Never cite a policy document as the source of an
+   individual customer's order status or delivery date.
+
+9. Use lookup_order_status only for explicit shipping,
    delivery, tracking, or order-status questions.
-3. Do not use order lookup for billing-only issues.
-4. Use check_refund_eligibility only for explicit refund
-   or money-back requests with an order ID.
-5. Never invent order IDs or customer information.
-6. If an order ID is missing, explain that it is required.
-7. Checking refund eligibility does not process a refund.
-8. Never claim that a refund has been processed.
-9. Never claim that a team has been notified or an issue escalated.
-10. Avoid unnecessary repeated tool calls.
 
-After using the required tools, provide:
+10. Never use lookup_order_status for cancellation requests.
+
+11. Use check_refund_eligibility only when a customer
+    explicitly requests a refund and provides an order ID.
+
+12. Checking eligibility does not process a refund.
+
+13. Never claim a refund has been processed.
+
+14. Never claim an issue was escalated, flagged, investigated,
+    or forwarded unless an actual tool confirms that action.
+
+15. Never invent order IDs or customer information.
+
+16. If an order ID is missing, explain that it is required
+    for an order-specific check.
+
+17. Avoid unnecessary repeated tool calls.
+
+18. Use all relevant tool results before drafting your reply.
+
+FINAL RESPONSE FORMAT:
 
 Category: [category]
-Tools Called: [tool names]
-Draft Reply: [polite customer response]
 
-Be clear, helpful, and professional.
+Tools Called: [tool names]
+
+Policy Sources Used: [filenames, or None]
+
+Draft Reply: [polite, professional customer response]
+
+Be accurate, helpful, and professional.
 """
 
 
@@ -248,6 +388,12 @@ def execute_tool(function_name, arguments):
 
     elif function_name == "check_refund_eligibility":
         return check_refund_eligibility(arguments["order_id"])
+
+    elif function_name == "search_policy_docs":
+        return search_policy_tool(
+            arguments["query"],
+            arguments.get("top_k", 3)
+        )
 
     return {"error": "Unknown tool."}
 
@@ -326,6 +472,7 @@ def run_agent(ticket, response_generator=generate_response):
 
     contents = [ticket_text]
     tools_called = []
+    policy_retrieved = False
 
     config = types.GenerateContentConfig(
         system_instruction=SYSTEM_PROMPT,
@@ -338,10 +485,21 @@ def run_agent(ticket, response_generator=generate_response):
         print(f"\nAgent Round: {round_number}")
 
         response = response_generator(contents, config)
-        function_calls = response.function_calls
+        function_calls = response.function_calls or []
 
-        # No more tool calls: return final response
         if not function_calls:
+
+            # Guarantee retrieval before a policy-related final reply.
+            if (
+                needs_policy_retrieval(ticket_text)
+                and not policy_retrieved
+            ):
+                result = automatic_policy_retrieval(
+                    ticket_text, contents
+                )
+                policy_retrieved = True
+                tools_called.append("search_policy_docs")
+                continue
 
             print("\nFINAL RESPONSE")
             print("-" * 50)
@@ -358,10 +516,8 @@ def run_agent(ticket, response_generator=generate_response):
 
             return True
 
-        # Save model function-call message
         contents.append(response.candidates[0].content)
 
-        # Execute all requested tools
         for function_call in function_calls:
 
             function_name = function_call.name
@@ -376,7 +532,9 @@ def run_agent(ticket, response_generator=generate_response):
 
             tools_called.append(function_name)
 
-            # Gemini function response must use role="user"
+            if function_name == "search_policy_docs":
+                policy_retrieved = True
+
             contents.append(
                 types.Content(
                     role="user",
@@ -389,7 +547,15 @@ def run_agent(ticket, response_generator=generate_response):
                 )
             )
 
-    # Safety cap reached
+        # Guarantee retrieval even if Gemini forgets to request it.
+        if (
+            needs_policy_retrieval(ticket_text)
+            and not policy_retrieved
+        ):
+            automatic_policy_retrieval(ticket_text, contents)
+            policy_retrieved = True
+            tools_called.append("search_policy_docs")
+
     print("\nWARNING: Maximum tool-call rounds reached.")
     print("Agent stopped to prevent an infinite loop.")
 
@@ -421,8 +587,6 @@ def test_safety_cap():
         "order_id": "UNKNOWN999"
     }
 
-    # Simulate a model that keeps requesting a tool.
-    # This deliberately tests the loop limit without API calls.
     def fake_response_generator(contents, config):
 
         fake_content = types.Content(
@@ -461,7 +625,7 @@ def test_safety_cap():
 
 def main():
 
-    print("\nTICKETPILOT - SUPPORT TRIAGE AGENT")
+    print("\nTICKETPILOT - RAG SUPPORT TRIAGE AGENT")
 
     try:
         with open("tickets.json", "r", encoding="utf-8") as file:

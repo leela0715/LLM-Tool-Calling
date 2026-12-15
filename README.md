@@ -1,131 +1,142 @@
-# TicketPilot – AI Support Ticket Triage Agent
+# TicketPilot – RAG-Powered Support Triage Agent
 
-TicketPilot is a Gemini-powered AI support triage agent that automatically analyzes customer support tickets, classifies issues, checks order and refund information, and drafts helpful customer replies using multiple tools.
+TicketPilot is an AI-powered customer support triage agent built using Google's Gemini API. It classifies support tickets, retrieves order and refund information, and uses Retrieval-Augmented Generation (RAG) to generate policy-grounded responses.
 
-## 🚀 Features
+## 🚀 Project Evolution
 
-- **Automatic Ticket Classification:** Categorizes tickets into Billing, Shipping, Bug, or Other.
-- **Order Status Lookup:** Retrieves order and delivery information using an AI-callable Python function.
-- **Refund Eligibility Check:** Checks whether an order qualifies for a refund.
-- **Multi-Tool Calling:** Allows the AI agent to call multiple tools to handle a single customer request.
-- **Automated Reply Drafting:** Generates customer-friendly responses based on tool results.
-- **Safety Cap:** Limits tool-calling rounds to prevent infinite loops.
-- **Multiple Test Tickets:** Processes 10 sample customer support tickets from a JSON file.
+- **Week 1:** Built a Gemini tool-calling assistant for order status lookup.
+- **Week 2:** Extended it into a multi-tool support ticket triage agent.
+- **Week 3:** Integrated RAG to retrieve company policy documents and generate more accurate, traceable support responses.
+
+## ✨ Features
+
+- Automatic support ticket classification.
+- Order status lookup using mock order data.
+- Refund eligibility verification.
+- Policy retrieval using semantic search.
+- Text chunking with overlapping chunks.
+- Gemini embedding generation.
+- SHA-256-based embedding cache.
+- Cosine similarity ranking.
+- Policy source attribution in responses.
+- Automatic policy retrieval for policy-related queries.
+- Safety cap to prevent infinite tool-calling loops.
+- Honest responses when policy information is unavailable.
+
+## 🧠 RAG Implementation
+
+The agent retrieves relevant information from four policy documents:
+
+1. `refund_policy.txt`
+2. `shipping_policy.txt`
+3. `cancellation_policy.txt`
+4. `escalation_policy.txt`
+
+The RAG pipeline:
+
+1. Loads policy documents.
+2. Splits text into overlapping chunks.
+3. Generates embeddings using Gemini.
+4. Stores embeddings in a JSON cache.
+5. Converts customer queries into embeddings.
+6. Calculates cosine similarity.
+7. Retrieves the top 3 relevant policy chunks.
+8. Uses retrieved information to ground customer responses.
 
 ## 🛠️ Technologies Used
 
 - Python
 - Google Gemini API
-- Google GenAI SDK
-- python-dotenv
+- Gemini Embeddings
+- Retrieval-Augmented Generation (RAG)
+- Semantic Search
 - JSON
+- python-dotenv
 
-## 🧠 Available AI Tools
-
-| Tool | Purpose |
-|---|---|
-| `classify_ticket_category()` | Classifies tickets into billing, shipping, bug, or other |
-| `lookup_order_status()` | Checks order and delivery status |
-| `check_refund_eligibility()` | Checks refund eligibility |
-
-## 📂 Project Structure
+## 📁 Project Structure
 
 ```text
 LLM-Tool-Calling/
 │
-├── main.py          # Main AI agent and tool-calling logic
-├── tickets.json     # Sample customer support tickets
-├── .env             # Gemini API key (not uploaded)
-├── .gitignore       # Excludes sensitive and unnecessary files
-└── README.md        # Project documentation
+├── main.py
+├── policy_rag.py
+├── tickets.json
+├── embeddings_cache.json
+├── policy_docs/
+│   ├── refund_policy.txt
+│   ├── shipping_policy.txt
+│   ├── cancellation_policy.txt
+│   └── escalation_policy.txt
+│
+├── .env
+├── .gitignore
+└── README.md
 ```
 
 ## ⚙️ Setup and Installation
 
-### 1. Clone the repository
+1. Clone the repository:
 
 ```bash
 git clone https://github.com/leela0715/LLM-Tool-Calling.git
 cd LLM-Tool-Calling
 ```
 
-### 2. Create a virtual environment
+2. Create and activate a virtual environment:
 
 ```bash
 python3 -m venv venv
-```
-
-Activate it:
-
-**Mac/Linux**
-```bash
 source venv/bin/activate
 ```
 
-**Windows**
-```bash
-venv\Scripts\activate
-```
-
-### 3. Install dependencies
+3. Install dependencies:
 
 ```bash
 pip install google-genai python-dotenv
 ```
 
-### 4. Configure the API key
-
-Create a `.env` file in the project folder:
+4. Create a `.env` file:
 
 ```env
 GEMINI_API_KEY=your_api_key_here
 ```
 
-Replace the placeholder with your Gemini API key.
-
-**Important:** Never upload your `.env` file or expose your API key on GitHub.
-
-## ▶️ Run the Project
-
-Run the agent to process all sample tickets:
+5. Run the agent:
 
 ```bash
 python main.py
 ```
 
-## 🧪 Safety Cap Test
-
-To verify that the agent prevents infinite tool-calling loops:
+6. Run the safety cap test:
 
 ```bash
 python main.py --test-safety-cap
 ```
 
-The test simulates repeated tool calls and verifies that the agent stops after the configured maximum of five rounds.
+## 🧪 Testing
 
-## 📌 Example Workflow
+The project was tested using 10 sample customer support tickets.
 
-1. A customer submits a support ticket.
-2. The AI agent analyzes the ticket.
-3. It classifies the issue using the classification tool.
-4. It selects additional tools when necessary, such as order lookup or refund eligibility.
-5. It uses the tool results to draft a customer-friendly response.
-6. The safety cap prevents excessive tool-calling rounds.
+- Refund-related tickets retrieved refund policy passages.
+- Shipping-related tickets used order lookup and relevant policy information.
+- Cancellation-related tickets retrieved cancellation rules.
+- Unsupported policy questions received honest responses instead of invented rules.
+- Repeated runs reused cached embeddings instead of generating them again.
+- Safety cap test successfully stopped the agent after 5 tool-call rounds.
+
+## 🔐 Environment Variables
+
+Store your Gemini API key in `.env`. Never commit API keys or other secrets to GitHub.
 
 ## 🎯 Learning Outcomes
 
-- Understanding Gemini function calling.
-- Building AI agents that use multiple Python tools.
-- Implementing multi-turn tool-calling workflows.
-- Handling tool responses and API errors.
-- Adding safety limits to AI agent execution.
-
-## 👩‍💻 Author
-
-**Leela Laalini Vangapaty**
-
-GitHub: https://github.com/leela0715
+- Building AI agents with function calling.
+- Integrating RAG into an existing tool-calling workflow.
+- Creating semantic search pipelines.
+- Working with vector embeddings and cosine similarity.
+- Implementing caching for efficient embedding reuse.
+- Improving reliability and traceability in AI-generated responses.
 
 ---
 
-Built as part of the **SkillMe AI Engineer Internship – Week 2 Project**.
+**Built as part of the SkillMe AI Engineer Internship.**

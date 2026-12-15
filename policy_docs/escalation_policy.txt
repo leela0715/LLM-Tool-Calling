@@ -1,0 +1,17 @@
+ESCALATION POLICY
+
+1. Customers reporting repeated payment failures
+should be referred to the billing support team.
+
+2. Refund disputes that cannot be resolved using
+the available order information must be escalated.
+
+3. Customers reporting serious product defects
+should be referred to the appropriate support team.
+
+4. When policy information is unavailable, agents
+must not invent rules or make unsupported promises.
+
+5. If an agent cannot confidently resolve a request,
+it should inform the customer that human support
+is required.
